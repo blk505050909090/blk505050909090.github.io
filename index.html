@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Group Generator</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: auto; padding: 20px; }
+    textarea { width: 100%; height: 150px; }
+    button { padding: 10px 20px; margin-top: 10px; font-size: 16px; }
+    .group { margin-top: 15px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+<h2>Group Generator</h2>
+
+<p>Enter one name per line:</p>
+<textarea id="names"></textarea>
+
+<p>Group size:</p>
+<input type="number" id="groupSize" value="3" min="1" />
+
+<button onclick="makeGroups()">Generate Groups</button>
+
+<div id="output"></div>
+
+<script>
+// Names that must ALWAYS stay together
+const alwaysTogether = ["Max", "Jack"];
+
+function makeGroups() {
+  const rawNames = document.getElementById("names").value.trim().split("\n");
+  const groupSize = parseInt(document.getElementById("groupSize").value);
+  const output = document.getElementById("output");
+  output.innerHTML = "";
+
+  // Clean names
+  let names = rawNames.map(n => n.trim()).filter(n => n.length > 0);
+
+  // Check if both Max & Jack are in the list
+  const includeBoth = alwaysTogether.every(n => names.includes(n));
+
+  let groups = [];
+  let others = names.filter(n => !alwaysTogether.includes(n));
+
+  if (includeBoth) {
+    // Shuffle remaining students
+    others = shuffle(others);
+
+    // First group is Max + Jack
+    let fixedGroup = [...alwaysTogether];
+
+    // Fill the fixed group up to the group size IF desired
+    while (fixedGroup.length < groupSize && others.length > 0) {
+      fixedGroup.push(others.shift());
+    }
+
+    groups.push(fixedGroup);
+  } else {
+    // If Max or Jack missing, totally normal random groups
+    names = shuffle(names);
+    others = names;
+  }
+
+  // Make remaining groups randomly
+  for (let i = 0; i < others.length; i += groupSize) {
+    groups.push(others.slice(i, i + groupSize));
+  }
+
+  // Display groups
+  groups.forEach((g, i) => {
+    output.innerHTML += `<div class="group"><strong>Group ${i + 1}:</strong> ${g.join(", ")}</div>`;
+  });
+}
+
+function shuffle(arr) {
+  let a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+</script>
+
+</body>
+</html>
